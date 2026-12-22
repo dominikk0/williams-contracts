@@ -40,6 +40,21 @@ fn batch_check_in_reports_per_id_outcomes() {
     assert!(!client.get_will(&unchanged).unwrap().checked_in);
 }
 
+/// Issue #434: the public limits record must be callable and must match the
+/// validation constants compiled into the contract.
+#[test]
+fn contract_limits_match_validation_constants() {
+    let env = Env::default();
+    let contract_id = env.register(WillContract, ());
+    let client = WillContractClient::new(&env, &contract_id);
+
+    let limits = client.get_contract_limits();
+
+    assert_eq!(limits.version, 1);
+    assert_eq!(limits.max_beneficiaries, MAX_BENEFICIARIES);
+    assert_eq!(limits.min_confirmation_delay, MIN_CONFIRMATION_DELAY);
+}
+
 #[test]
 fn batch_check_in_preserves_order_and_handles_empty() {
     let env = Env::default();
